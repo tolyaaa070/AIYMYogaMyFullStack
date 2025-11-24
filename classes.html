@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Расписание занятий</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
+</head>
+<body>
+  <header class="header" id="header">
+    <nav class="nav container">
+      <a href="index.html" class="nav__logo">AIYM</a>
+      <div class="nav__menu" id="nav-menu">
+        <ul class="nav__list">
+          <li><a href="index.html" class="nav__link">Главная</a></li>
+          <li><a href="classes.html" class="nav__link active-link">Расписание</a></li>
+          <li><a href="instructors.html" class="nav__link">Инструкторы</a></li>
+          <li><a href="booking.html" class="nav__link">Записаться</a></li>
+        </ul>
+        <div class="nav__close" id="nav-close">
+                  <i class="ri-close-line"></i>
+               </div>
+            </div>
+
+            <div class="nav__buttons">
+               <i class="ri-moon-line change__theme" id="theme-button"></i>
+               <div class="nav__toggle" id="nav-toggle">
+                  <i class="ri-apps-2-line"></i>
+               </div>
+            </div>
+    </nav>
+  </header>
+
+
+  <main class="main">
+    <section class="schedule section" id="schedule">
+        <h2 class="section__title"><div class="home__title-box">Расписание занятий у <div>AIYM</div></div></h2>
+        <p class="opic__title">На текущую неделю</p>
+      <div class="schedule__container container grid" id="schedule-container">
+      </div>
+    </section>
+    
+  <script>
+    async function loadSchedule() {
+      const container = document.getElementById('schedule-container');
+
+      try {
+        const response = await fetch('/api/classes/'); 
+        if (!response.ok) throw new Error('Сервер не отвечает');
+
+        const schedule = await response.json();
+
+        container.innerHTML = '';
+
+        schedule.forEach(item => {
+  const card = `
+    <article class="schedule__card">
+      <div class="schedule__content">
+        <div class="schedule__day">${item.day || item.weekday}</div>
+        <div class="schedule__time">${item.time}</div>
+        <div class="schedule__class">${item.class_name || item.title}</div>
+        <div class="schedule__instructor">${item.instructor || item.instructor_name}</div>
+        <div class="schedule__level">${item.level || 'Все уровни'}</div>
+
+        <!-- КНОПКИ -->
+        <div class="schedule__buttons">
+          <a href="bookig.html" class="schedule__btn schedule__btn-record">
+            Записаться
+          </a>
+          <a href="https://wa.me/+996999123456?text=Здравствуйте,%20Хочу%20записаться%20на%20${encodeURIComponent(item.class_name || item.title)}%20${item.day}%20в%20${item.time}" 
+             target="_blank" 
+             class="schedule__btn schedule__btn-whatsapp">
+            <ion-icon name="logo-whatsapp"></ion-icon>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+    </article>
+  `;
+  container.innerHTML += card;
+});
+
+        const cards = document.querySelectorAll('.schedule__card');
+        cards.forEach((card, index) => {
+          card.style.opacity = '0';
+          card.style.transform = 'translateY(40px)';
+          card.style.transition = 'all 0.7s ease';
+
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, index * 180);
+        });
+
+      } catch (err) {
+        console.error('Ошибка загрузки расписания:', err);
+        container.innerHTML = `
+          <p style="grid-column: 1/-1; text-align:center; color: #ff6bcb; padding: 5rem; font-size: 1.3rem;">
+            Не удалось загрузить расписание<br>
+            Попробуйте обновить страницу позже
+          </p>`;
+      }
+          const themeButton = document.getElementById('theme-button');
+    if (themeButton) {
+      themeButton.innerHTML = '<ion-icon name="moon-outline"></ion-icon>';
+      themeButton.addEventListener('click', () => {
+        document.body.classList.toggle('dark-theme');
+        const isDark = document.body.classList.contains('dark-theme');
+        themeButton.innerHTML = isDark ? '<ion-icon name="sunny-outline"></ion-icon>' : '<ion-icon name="moon-outline"></ion-icon>';
+        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+      });
+      if (localStorage.getItem('theme') === 'dark') {
+        document.body.classList.add('dark-theme');
+        themeButton.innerHTML = '<ion-icon name="sunny-outline"></ion-icon>';
+      }
+    }
+    }
+    document.addEventListener('DOMContentLoaded', loadSchedule);
+  </script>
+  <a href="#" class="scrollup" id="scroll-up">
+         <i class="ri-arrow-up-line"></i>
+      </a>
+      <script src="js/scrollreveal.min.js"></script>
+      <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Инструкторы</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:wght@400;500&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+</head>
+<body>
+  <header class="header" id="header">
+    <nav class="nav container">
+      <a href="index.html" class="nav__logo">AIYM</a>
+
+      <div class="nav__menu" id="nav-menu">
+        <ul class="nav__list">
+          <li><a href="index.html" class="nav__link">Главная</a></li>
+          <li><a href="classes.html" class="nav__link">Расписание</a></li>
+          <li><a href="instructors.html" class="nav__link active-link">Инструкторы</a></li>
+          <li><a href="booking.html" class="nav__link">Записаться</a></li>
+
+        </ul>
+        <div class="nav__close" id="nav-close"><i class="fas fa-times"></i></div>
+      </div>
+
+      <div class="nav__buttons">
+        <i class="fas fa-moon change__theme" id="theme-button"></i>
+        <div class="nav__toggle" id="nav-toggle"><i class="fas fa-bars"></i></div>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main">
+    <section class="section instructors" id="instructors">
+      <div class="container">
+        <h2 class="section__title"><div class="home__title-box">Наши милые инструкторы<div>AIYM</div></div></h2>
+        <p class="opic__title">Профессионалы с душой и опытом</p>
+        <div class="instructors__container grid" id="instructors-container">
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer">
+         <div class="footer__container container grid">
+            <div class="footer__content grid">
+               <div>
+                  <a href="#0" class="footer__logo">AIYM</a>
+
+                  <p class="footer__description">
+                     Позаботьтесь о своем здоровье<br>
+                     с лучшими занятиями Йоги в AIYM
+                  </p>
+               </div>
+
+               <div class="footer__data grid">
+                  <div>
+                     <h3 class="footer__title">Адресс</h3>
+
+                     <p class="footer__info">
+                        ул.Курманжан Датка<br>
+                        Бишкек, Кыргызстан
+                     </p>
+                  </div>
+                  <div>
+                     <h3 class="footer__title">Контакты</h3>
+
+                     <p class="footer__info">
+                        +996 702 884 938 <br>
+                        aiymyoga@gmail.com
+                     </p>
+                  </div>
+                  <div>
+                     <h3 class="footer__title">Работаем</h3>
+
+                     <p class="footer__info">
+                        Вторник - Воскресенье <br>
+                        с 12:00 до 00:00
+                     </p>
+                  </div>
+               </div>
+            </div>
+            </div>
+         </div>
+      </footer>
+      <a href="#" class="scrollup" id="scroll-up">
+         <i class="ri-arrow-up-line"></i>
+      </a>
+      <script src="js/main.js"></script>
+  <script>
+    async function loadInstructors() {
+      try {
+        const response = await fetch('/api/instructors/');
+        const instructors = await response.json();
+
+        const container = document.getElementById('instructors-container');
+        container.innerHTML = ''; 
+
+        if (instructors.length === 0) {
+          container.innerHTML = '<p style="grid-column: 1/-1; text-align:center;">Инструкторы скоро появятся ✨</p>';
+          return;
+        }
+
+        instructors.forEach(inst => {
+          const card = `
+            <article class="instructor__card">
+              <div class="instructor__content">
+                <img src="${inst.photo_url}" alt="${inst.name}" class="instructor__img">
+                  <div class="instructor__name">${inst.name}</div>
+                    <div class="instructor__exp">${inst.experience}</div>
+                      <div class="instructor__styles">${inst.styles}</div>
+                        <div class="instructor__desc">${inst.description}</div>
+                        
+                  </div>
+                </article>
+          `;
+          container.innerHTML += card;
+        });
+      } catch (err) {
+        console.error('Ошибка загрузки инструкторов:', err);
+        document.getElementById('instructors-container').innerHTML = 
+          '<p style="grid-column: 1/-1; text-align:center; color: red;">Не удалось загрузить инструкторов 😔</p>';
+      }
+    }
+    document.addEventListener('DOMContentLoaded', loadInstructors);
+        const cards = document.querySelectorAll('.instructor__card');
+        cards.forEach((card, index) => {
+          setTimeout(() => {
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+          }, index * 200); 
+        });
+  </script>
+  
+</body>
+</html>
